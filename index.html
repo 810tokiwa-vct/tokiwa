@@ -3,14 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>常盤ヴィクターズ2026卒団式</title>
+  <title>tokiwa files</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 48px auto; padding: 0 20px; }
-    a { font-size: 1.1rem; color: #0969da; }
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
+    ul { padding-left: 20px; }
+    li { margin: 6px 0; }
+    .kind { color: #57606a; font-size: 0.85em; margin-left: 8px; }
   </style>
 </head>
 <body>
-  <h1>常盤ヴィクターズ2026卒団式</h1>
-  <p><a href="./scorer.html">振り返りサイトを開く</a></p>
+  <h1>tokiwa ファイル一覧</h1>
+  <ul id="list"><li>読み込み中...</li></ul>
+
+  <script>
+    const OWNER = "810tokiwa-vct";
+    const REPO = "tokiwa";
+    const BRANCH = "main";
+    const list = document.getElementById("list");
+    const api = `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1&t=${Date.now()}`;
+
+    fetch(api, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((d) => {
+        const files = (d.tree || [])
+          .filter((x) => x.type === "blob" && x.path !== "index.html")
+          .sort((a, b) => a.path.localeCompare(b.path, "ja"));
+
+        if (!files.length) {
+          list.innerHTML = "<li>ファイルはありません</li>";
+          return;
+        }
+
+        list.innerHTML = files.map((f) => {
+          const encoded = f.path.split("/").map(encodeURIComponent).join("/");
+          const isHtml = /\.html?$/i.test(f.path);
+          const href = isHtml
+            ? `https://${OWNER}.github.io/${REPO}/${encoded}`
+            : `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${encoded}`;
+          const kind = isHtml ? "ページ" : "ファイル";
+          return `<li><a href="${href}">${f.path}</a><span class="kind">${kind}</span></li>`;
+        }).join("");
+      })
+      .catch((e) => {
+        list.innerHTML = `<li>一覧を取得できませんでした（${e.message}）</li>`;
+      });
+  </script>
 </body>
 </html>
