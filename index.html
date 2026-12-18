@@ -161,6 +161,7 @@
     const OWNER = "810tokiwa-vct";
     const REPO = "tokiwa";
     const BRANCH = "main";
+    const pagesBase = `https://${OWNER}.github.io/${REPO}/`;
     const list = document.getElementById("list");
     const q = document.getElementById("q");
     const count = document.getElementById("count");
@@ -185,15 +186,14 @@
         const encoded = f.path.split("/").map(encodeURIComponent).join("/");
         const isHtml = /\.html?$/i.test(f.path);
         const isPdf = /\.pdf$/i.test(f.path);
-        const href = isHtml
-          ? `https://${OWNER}.github.io/${REPO}/${encoded}`
-          : `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${encoded}`;
+        const href = `${pagesBase}${encoded}`;
         const badgeClass = isHtml ? "" : isPdf ? "pdf" : "other";
-        const label = isHtml ? "ページを開く" : isPdf ? "PDF" : "ファイル";
+        const label = isHtml ? "ページを開く" : isPdf ? "PDF（別タブ）" : "別タブで開く";
+        const targetAttrs = isHtml ? "" : ' target="_blank" rel="noopener noreferrer"';
 
         return `
           <li class="item">
-            <a href="${href}">
+            <a href="${href}"${targetAttrs}>
               <span class="name">${f.path}</span>
               <span class="badge ${badgeClass}">${label}</span>
             </a>
@@ -205,17 +205,4 @@
     q.addEventListener("input", render);
 
     fetch(api, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then((d) => {
-        allFiles = (d.tree || [])
-          .filter((x) => x.type === "blob" && x.path !== "index.html")
-          .sort((a, b) => a.path.localeCompare(b.path, "ja"));
-        render();
-      })
-      .catch((e) => {
-        count.textContent = "取得エラー";
-        list.innerHTML = `<li class="empty">一覧を取得できませんでした（${e.message}）</li>`;
-      });
-  </script>
-</body>
-</html>
+      .then((r)
