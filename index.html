@@ -3,19 +3,90 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tokiwa</title>
+  <title>tokiwa アップロード一覧</title>
   <style>
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      max-width: 720px;
-      margin: 48px auto;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      max-width: 760px;
+      margin: 40px auto;
       padding: 0 20px;
-      line-height: 1.7;
+      line-height: 1.6;
+      color: #1f2328;
+      background: #f6f8fa;
     }
+    .card {
+      background: #fff;
+      border: 1px solid #d0d7de;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.4rem; }
+    .muted { color: #57606a; font-size: 0.9rem; margin: 0 0 16px; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px solid #eaeef2;
+    }
+    li:first-child { border-top: 0; }
+    a { color: #0969da; text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+    .meta { color: #57606a; font-size: 0.85rem; }
   </style>
 </head>
 <body>
-  <h1>tokiwa</h1>
-  <p>GitHub Pages の公開テストページです。</p>
+  <div class="card">
+    <h1>tokiwa ファイル一覧</h1>
+    <p class="muted">リポジトリにアップロードしたファイル（HTMLはページとして開きます）</p>
+    <ul id="file-list"><li class="meta">読み込み中...</li></ul>
+  </div>
+
+  <script>
+    const OWNER = "810tokiwa-vct";
+    const REPO = "tokiwa";
+    const BRANCH = "main";
+    const listEl = document.getElementById("file-list");
+
+    const pagesBase = `https://${OWNER}.github.io/${REPO}/`;
+    const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
+
+    fetch(apiUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        const files = (data.tree || [])
+          .filter((item) => item.type === "blob")
+          .filter((item) => item.path !== "index.html" && item.path !== "README.md");
+
+        if (!files.length) {
+          listEl.innerHTML = '<li class="meta">表示できるファイルがありません。</li>';
+          return;
+        }
+
+        listEl.innerHTML = files.map((file) => {
+          const encodedPath = file.path.split("/").map(encodeURIComponent).join("/");
+          const isHtml = /\.html?$/i.test(file.path);
+          const viewUrl = isHtml
+            ? `${pagesBase}${encodedPath}`
+            : `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${encodedPath}`;
+          const label = isHtml ? "開く" : "GitHubで見る";
+
+          return `
+            <li>
+              <a href="${viewUrl}">${file.path}</a>
+              <span class="meta">${label}</span>
+            </li>
+          `;
+        }).join("");
+      })
+      .catch((err) => {
+        listEl.innerHTML = `<li class="meta">一覧の取得に失敗しました（${err.message}）。Publicリポジトリかブランチ名（${BRANCH}）を確認してください。</li>`;
+      });
+  </script>
 </body>
 </html>
