@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="charter">
+  <title>常盤ヴィクターズ 6年生6名 スコアラー振り返りサイト</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Charter base) */
+      --background: #f7f4ec;
+      --surface-container-low: #fffdf8;
+      --surface-container: #ece5d4;
+      --surface-container-high: #e3dac4;
+
+      /* Ink */
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+
+      /* Rules */
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+
+      /* Accents */
+      --primary: #14213d;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;
+      --tertiary: #8a6a35;
+      --error: #9b2c2c;
+      --on-error: #f7f4ec;
+
+      /* Semantic */
+      --positive: #2d5a4a;
+      --warning: #8a6a35;
+      --focus: #14213d;
+
+      /* Tinted surfaces for subtle highlights */
+      --navy-soft: #edf0f5;
+      --brass-soft: #f3ecdc;
+      --green-soft: #e7efe9;
+      --error-soft: #f7e9e9;
+
+      /* Data series */
+      --data-1: #14213d;
+      --data-2: #8a6a35;
+      --data-3: #2d5a4a;
+      --data-4: #5b7aa0;
+      --data-5: #9b2c2c;
+      --data-6: #6d597a;
+      --data-context: #c2bba9;
+
+      /* Fonts */
+      --font-headline: 'Shippori Mincho', 'Libre Caslon Text', serif;
+      --font-body: 'Noto Sans JP', 'Inter', sans-serif;
+      --font-label: 'Noto Sans JP', 'Inter', sans-serif;
+      --font-latin-label: 'Inter', sans-serif;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      /* Style effects */
+      --brass-rule: 2px solid var(--outline);
+      --brass-rule-heavy: 3px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+
+      /* Type scale (Dashboard / Explorer) */
+      --display-size: clamp(1.65rem, 1.3rem + 1.35vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .title-band :focus-visible {
+      outline: 2px solid var(--on-primary);
+      outline-offset: 2px;
+    }
+
+    /* Header / Title Band (Charter Treatment 1 & 2) */
+    .title-band {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-bottom: var(--brass-rule-heavy);
+      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+    }
+    .title-band-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .title-kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid color-mix(in srgb, var(--outline) 55%, var(--primary));
+      margin-bottom: var(--space-md);
+    }
+    .title-kicker {
+      font-family: var(--font-latin-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--outline) 78%, var(--on-primary));
+    }
+    .title-period-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: color-mix(in srgb, var(--on-primary) 82%, var(--primary));
+      border: 1px solid color-mix(in srgb, var(--outline) 65%, var(--primary));
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-primary);
+    }
+    .title-band .lede {
+      color: color-mix(in srgb, var(--on-primary) 82%, var(--primary));
+      max-width: 65ch;
+      margin: 0 0 var(--space-lg) 0;
+      font-size: var(--body-size);
+    }
+
+    /* Quick navigation bar inside header */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      color: var(--on-primary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: 1px solid color-mix(in srgb, var(--outline) 55%, var(--primary));
+      border-radius: var(--rounded);
+      background-color: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      background-color: color-mix(in srgb, var(--primary) 75%, var(--outline));
+      border-color: var(--outline);
+    }
+
+    /* Main Page Grid */
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Section Headings (Charter Treatment 5) */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-head {
+      border-top: var(--brass-rule);
+      border-bottom: var(--hairline);
+      padding: var(--space-md) 0 var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .section-head-text {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .section-kicker {
+      font-family: var(--font-latin-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-desc {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      max-width: 65ch;
+    }
+
+    /* KPI Summary Strip (Charter Treatment 3 & 4) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .figure-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: clamp(1.65rem, 1.4rem + 0.8vw, 2.15rem);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+    }
+    .figure-unit {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      margin-left: var(--space-xs);
+    }
+    .figure-delta {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+    .figure-delta--positive {
+      color: var(--secondary);
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover {
+      background-color: color-mix(in srgb, var(--primary) 86%, var(--on-primary));
+    }
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+    }
+    .btn-ghost {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--hairline);
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container);
+    }
+
+    /* Award Cards Grid */
+    .awards-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .awards-hint {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .awards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .award-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule-heavy);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--leaf-underline);
+      display: flex;
+      flex-direction: column;
+      transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .award-card.is-open {
+      background-color: var(--surface-container-low);
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 10%, transparent);
+    }
+    .award-trigger {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      padding: var(--space-lg);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-sm);
+      color: inherit;
+    }
+    .award-trigger:hover {
+      background-color: color-mix(in srgb, var(--surface-container) 45%, var(--surface-container-low));
+    }
+    .award-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .award-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-latin-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--tertiary);
+      border: 1px solid var(--outline);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--rounded);
+    }
+    .uniform-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.25rem;
+      height: 2.25rem;
+      padding: 0 var(--space-xs);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      font-variant-numeric: tabular-nums;
+      border-radius: var(--rounded);
+    }
+    .award-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      line-height: 1.35;
+      color: var(--primary);
+      margin: 0;
+    }
+    .award-player-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .award-player-name {
+      font-family: var(--font-headline);
+      font-size: 1.375rem;
+      font-weight: 400;
+      color: var(--on-surface);
+    }
+    .award-player-kana {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .award-catch {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+    }
+    .award-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+    .award-stat-item {
+      display: grid;
+      gap: 2px;
+    }
+    .award-stat-label {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .award-stat-val {
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .award-toggle-cue {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--primary);
+      padding-top: var(--space-xs);
+    }
+    .award-chevron {
+      width: 18px;
+      height: 18px;
+      transition: transform var(--dur-short) var(--ease-in-out);
+    }
+    .award-card.is-open .award-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Expandable Award Detail Drawer */
+    .award-detail {
+      display: none;
+      padding: 0 var(--space-lg) var(--space-lg);
+      border-top: var(--hairline);
+      background-color: var(--navy-soft);
+      gap: var(--space-md);
+    }
+    .award-card.is-open .award-detail {
+      display: grid;
+      padding-top: var(--space-md);
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .award-message-box {
+      background-color: var(--surface-container-low);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .award-message-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+    .award-message-text {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      line-height: 1.65;
+    }
+    .award-highlights {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .award-detail-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Section 2: Player Tabs & Deep Dive */
+    .player-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .player-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .player-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-bottom: 2px solid transparent;
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .player-tab:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .player-tab.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      border-bottom-color: var(--outline);
+    }
+    .tab-num {
+      font-family: var(--font-latin-label);
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    /* Player Spotlight Panel */
+    .player-spotlight {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule-heavy);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .spotlight-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+      align-items: start;
+    }
+    .spotlight-id {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .spotlight-jersey {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 64px;
+      height: 68px;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-bottom: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      flex-shrink: 0;
+    }
+    .spotlight-jersey-label {
+      font-family: var(--font-latin-label);
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      color: color-mix(in srgb, var(--outline) 78%, var(--on-primary));
+    }
+    .spotlight-jersey-num {
+      font-family: var(--font-headline);
+      font-size: 1.75rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .spotlight-name-wrap {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .spotlight-name-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .spotlight-name {
+      font-family: var(--font-headline);
+      font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+      font-weight: 400;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .spotlight-kana {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .spotlight-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .tag-stamp {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.125rem 0.5rem;
+      border: 1px solid var(--outline);
+      color: var(--tertiary);
+      background-color: transparent;
+      border-radius: var(--rounded);
+    }
+    .tag-stamp--green {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      background-color: var(--green-soft);
+    }
+    .tag-stamp--warn {
+      border-color: var(--error);
+      color: var(--error);
+      background-color: var(--error-soft);
+    }
+    .spotlight-talent-box {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .spotlight-talent-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .spotlight-talent-text {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+
+    /* Player Body Columns */
+    .spotlight-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .spotlight-col {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .subpanel-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      margin: 0;
+      color: var(--primary);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+    }
+    .guidance-card {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background-color: var(--background);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .guidance-card--next {
+      background-color: var(--green-soft);
+      border-color: color-mix(in srgb, var(--secondary) 35%, var(--outline-variant));
+      border-left: 3px solid var(--secondary);
+    }
+    .guidance-card--strength {
+      background-color: var(--brass-soft);
+      border-left: 3px solid var(--outline);
+    }
+    .guidance-heading {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+    .guidance-card--next .guidance-heading {
+      color: var(--secondary);
+    }
+    .guidance-copy {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    /* 3-Period Mini Table inside Spotlight */
+    .mini-period-table-wrap {
+      overflow-x: auto;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .data-table th {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-align: right;
+      padding: var(--space-sm);
+      border-bottom: var(--brass-rule);
+      white-space: nowrap;
+    }
+    .data-table th:first-child,
+    .data-table td:first-child {
+      text-align: left;
+    }
+    .data-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--hairline);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .data-table tbody tr:hover {
+      background-color: color-mix(in srgb, var(--surface-container) 55%, var(--surface-container-low));
+    }
+
+    .mini-chart-box {
+      background-color: var(--background);
+      border: var(--hairline);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .chart-wrap-sm {
+      position: relative;
+      min-height: 220px;
+      height: 220px;
+      width: 100%;
+    }
+
+    /* All-6 Guidelines View */
+    .guidelines-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .guideline-summary-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Section 3: Team Trends Chart */
+    .chart-panel {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .segmented-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .seg-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .chart-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .chart-wrap-lg {
+      position: relative;
+      min-height: 340px;
+      height: 340px;
+      width: 100%;
+    }
+    .chart-insights {
+      background-color: var(--surface-container);
+      border-top: var(--brass-rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .chart-insights h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0;
+      color: var(--primary);
+    }
+    .insight-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: grid;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    /* Section 4: Full Stats Explorer Table */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .table-scroll-container {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      overflow-x: auto;
+      width: 100%;
+    }
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .stats-table th {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-align: right;
+      padding: 0;
+      border-bottom: var(--brass-rule);
+      white-space: nowrap;
+    }
+    .stats-table th:first-child,
+    .stats-table th:nth-child(2) {
+      text-align: left;
+    }
+    .sort-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: transparent;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .stats-table th:first-child .sort-btn,
+    .stats-table th:nth-child(2) .sort-btn {
+      justify-content: flex-start;
+    }
+    .sort-btn:hover {
+      background-color: color-mix(in srgb, var(--outline) 18%, var(--surface-container-high));
+    }
+    .sort-btn.is-sorted {
+      color: var(--primary);
+      text-decoration: underline;
+      text-decoration-color: var(--outline);
+      text-underline-offset: 3px;
+    }
+    .stats-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--hairline);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .stats-table td:first-child,
+    .stats-table td:nth-child(2) {
+      text-align: left;
+    }
+    .stats-table td.sticky-col,
+    .stats-table th.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background-color: var(--surface-container-low);
+      border-right: var(--hairline);
+    }
+    .stats-table th.sticky-col {
+      background-color: var(--surface-container-high);
+      z-index: 3;
+    }
+    .stats-table tbody tr:hover td {
+      background-color: var(--navy-soft);
+    }
+    .stats-table tbody tr:hover td.sticky-col {
+      background-color: var(--navy-soft);
+    }
+    .cell-highlight {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Section 5: Dream Order & Rotation Simulator */
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .order-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .order-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm);
+      border: var(--hairline);
+      background-color: var(--background);
+    }
+    .order-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      border-radius: var(--rounded);
+    }
+    .order-info {
+      display: grid;
+      gap: 2px;
+    }
+    .order-name-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .order-role-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .order-move-btns {
+      display: flex;
+      gap: 4px;
+    }
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--primary);
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .icon-btn:hover:not(:disabled) {
+      background-color: var(--primary-container);
+    }
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .rotation-box {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .rotation-step {
+      padding: var(--space-md);
+      background-color: var(--background);
+      border-left: 3px solid var(--primary);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .rotation-step-title {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+    .order-metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background-color: var(--surface-container);
+      border-top: var(--brass-rule);
+    }
+    .order-metric-cell {
+      display: grid;
+      gap: 2px;
+    }
+
+    /* Closing Message & Footer */
+    .closing-banner {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule-heavy);
+      border-bottom: var(--brass-rule);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .closing-banner h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      margin: 0;
+      color: var(--primary);
+    }
+    .closing-banner p {
+      margin: 0;
+      max-width: 72ch;
+      color: var(--on-surface);
+    }
+    .sources-note {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Utility visibility */
+    .is-hidden { display: none !important; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .spotlight-header,
+      .spotlight-body,
+      .chart-layout,
+      .strategy-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .title-band {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .page-grid {
+        padding: var(--space-lg) var(--space-md) var(--space-xl);
+        gap: var(--space-xl);
+      }
+      .awards-grid {
+        grid-template-columns: 1fr;
+      }
+      .award-stats-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .order-metrics-bar {
+        grid-template-columns: 1fr;
+      }
+      .chart-wrap-lg {
+        min-height: 280px;
+        height: 280px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="title-band">
+    <div class="title-band-inner">
+      <div class="title-kicker-row">
+        <span class="title-kicker">TOKIWA VICTORS · 6TH GRADE SCORER ARCHIVE</span>
+        <span class="title-period-tag">集計期間：2025年9月〜2026年8月（秋・冬春・夏）</span>
+      </div>
+      <h1>常盤ヴィクターズ 6年生6名<br>スコアラー成績振り返り・特別表彰</h1>
+      <p class="lede">
+        ベンチのスコアブックに刻まれた通算1,839打席と全投球ログが証明する、6年生6名（早川朝陽・曽我部碧・中島克・藤井優陽・菅湊・渡部斗葵）の成長と栄光の軌跡。試練を乗り越えて夏に覚醒した6人の勇姿を、アワードと詳細データで振り返ります。
+      </p>
+      <nav class="quick-nav" aria-label="ページ内セクション移動">
+        <a class="nav-link" href="#awards-section">部門別アワード</a>
+        <a class="nav-link" href="#players-section">選手別振り返り＆飛躍指針</a>
+        <a class="nav-link" href="#trends-section">時期別成長グラフ</a>
+        <a class="nav-link" href="#stats-section">成績データ一覧</a>
+        <a class="nav-link" href="#order-section">最強オーダー＆継投案</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- 1. チーム通算記録KPI -->
+    <section aria-label="チーム通算記録サマリー">
+      <div class="kpi-grid">
+        <article class="figure-card">
+          <span class="figure-label">チーム通算打席数</span>
+          <div class="figure-value">1,839<span class="figure-unit">打席</span></div>
+          <span class="figure-delta">1,502打数 / 385安打 / 572塁打</span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">チーム通算打率 / OPS</span>
+          <div class="figure-value">.2563<span class="figure-unit">/ 0.765</span></div>
+          <span class="figure-delta figure-delta--positive">出塁率 .3840 · 長打率 0.381</span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">四球選取率 / 1打席平均球数</span>
+          <div class="figure-value">15.0%<span class="figure-unit">/ 3.67球</span></div>
+          <span class="figure-delta">275四球 · 三振率 21.4%（393K）</span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">打球傾向（GO率 / FO率）</span>
+          <div class="figure-value">42.2%<span class="figure-unit">/ 22.7%</span></div>
+          <span class="figure-delta">ゴロ463本・フライ249本（機動力野球）</span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">6年生 合計盗塁 / 投手勝利</span>
+          <div class="figure-value">219<span class="figure-unit">盗塁 / 24勝</span></div>
+          <span class="figure-delta figure-delta--positive">盗塁成功率 88.0% · 本塁打13本 · 6424球</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. 部門別アワードセクション -->
+    <section id="awards-section" class="section-block">
+      <div class="section-head">
+        <div class="section-head-text">
+          <span class="section-kicker">SECTION 01 · SPECIAL AWARDS</span>
+          <h2>部門別アワード（6大テーマ別特別表彰）</h2>
+          <p class="section-desc">6名それぞれが発揮した固有の強みと成長を称える6つの特別賞です。カードをクリックすると、詳細スタッツとスコアラーからの祝福メッセージが開きます。</p>
+        </div>
+        <div class="awards-toolbar">
+          <button type="button" class="btn btn-secondary" id="toggle-all-awards-btn" onclick="toggleAllAwards()">
+            すべてのメッセージを開く
+          </button>
+        </div>
+      </div>
+
+      <div class="awards-grid" id="awards-grid" aria-live="polite">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 3. 選手別振り返り＆未来への飛躍指針 -->
+    <section id="players-section" class="section-block">
+      <div class="section-head">
+        <div class="section-head-text">
+          <span class="section-kicker">SECTION 02 · PLAYER SPOTLIGHT &amp; FUTURE GUIDANCE</span>
+          <h2>選手別振り返り＆未来への飛躍指針</h2>
+          <p class="section-desc">選手タブを切り替えて、秋・冬春・夏の成長軌跡、これまでの最大の強み、そして次のステージへ向けたポイントを詳しく確認できます。</p>
+        </div>
+        <div>
+          <button type="button" class="btn btn-ghost" id="toggle-guidance-mode-btn" onclick="toggleGuidanceView()">
+            6名の飛躍指針を一覧で比較する
+          </button>
+        </div>
+      </div>
+
+      <div id="player-tab-mode">
+        <div class="player-controls-bar">
+          <div class="player-tabs" role="tablist" aria-label="選手選択タブ" id="player-tabs">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <article class="player-spotlight" id="player-spotlight" role="tabpanel" aria-live="polite">
+          <!-- Rendered by JS -->
+        </article>
+      </div>
+
+      <div id="player-all-guidance-mode" class="is-hidden">
+        <div class="guidelines-grid" id="guidelines-grid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 時系列（秋→冬春→夏）成長グラフ -->
+    <section id="trends-section" class="section-block">
+      <div class="section-head">
+        <div class="section-head-text">
+          <span class="section-kicker">SECTION 03 · SEASONAL PROGRESSION</span>
+          <h2>時期別（2025秋 → 2026冬春 → 2026夏）成長トレンド</h2>
+          <p class="section-desc">9–12月期【秋】、1–4月期【冬春】、5–8月期【夏】の3期間におけるパフォーマンスの推移を可視化します。</p>
+        </div>
+      </div>
+
+      <div class="chart-panel">
+        <div class="chart-controls">
+          <div class="segmented-group" role="group" aria-label="グラフ指標の切り替え" id="trend-metric-buttons">
+            <button type="button" class="seg-btn is-active" data-metric="avg" onclick="setTrendMetric('avg')">打率の推移</button>
+            <button type="button" class="seg-btn" data-metric="ops" onclick="setTrendMetric('ops')">OPSの推移</button>
+            <button type="button" class="seg-btn" data-metric="era" onclick="setTrendMetric('era')">防御率の推移</button>
+            <button type="button" class="seg-btn" data-metric="sb" onclick="setTrendMetric('sb')">盗塁数の推移</button>
+          </div>
+          <span class="figure-label" id="trend-chart-subtitle">指標：打率（高いほど好調）</span>
+        </div>
+
+        <div class="chart-layout">
+          <div class="chart-wrap-lg">
+            <canvas id="trends-chart" aria-label="時期別選手成績推移グラフ"></canvas>
+          </div>
+          <aside class="chart-insights" id="trend-insights">
+            <!-- Rendered by JS -->
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 成績データ一覧（ソート・期間切り替え対応） -->
+    <section id="stats-section" class="section-block">
+      <div class="section-head">
+        <div class="section-head-text">
+          <span class="section-kicker">SECTION 04 · COMPLETE SCORER STATS</span>
+          <h2>スコアラー成績データ一覧（通算・期間別）</h2>
+          <p class="section-desc">期間と部門（打撃・投手）を切り替え、列見出しをクリックして順位を自由に並び替えられます。</p>
+        </div>
+      </div>
+
+      <div class="table-toolbar">
+        <div class="control-group">
+          <span class="control-label">対象期間</span>
+          <div class="segmented-group" role="group" aria-label="対象期間の選択" id="period-buttons">
+            <button type="button" class="seg-btn is-active" data-period="total" onclick="setTablePeriod('total')">通算（全期間）</button>
+            <button type="button" class="seg-btn" data-period="autumn" onclick="setTablePeriod('autumn')">2025秋（9–12期）</button>
+            <button type="button" class="seg-btn" data-period="spring" onclick="setTablePeriod('spring')">2026冬春（1–4期）</button>
+            <button type="button" class="seg-btn" data-period="summer" onclick="setTablePeriod('summer')">2026夏（5–8期）</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="control-label">成績部門</span>
+          <div class="segmented-group" role="group" aria-label="成績部門の選択" id="category-buttons">
+            <button type="button" class="seg-btn is-active" data-category="batting" onclick="setTableCategory('batting')">打撃・走塁成績</button>
+            <button type="button" class="seg-btn" data-category="pitching" onclick="setTableCategory('pitching')">投手成績</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-scroll-container">
+        <table class="stats-table" id="full-stats-table">
+          <!-- Rendered by JS -->
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. 戦略分析：最強オーダー＆継投シミュレーター -->
+    <section id="order-section" class="section-block">
+      <div class="section-head">
+        <div class="section-head-text">
+          <span class="section-kicker">SECTION 05 · STRATEGIC LINEUP &amp; ROTATION</span>
+          <h2>データから導く最強オーダー＆継投パターン</h2>
+          <p class="section-desc">スコアラー分析に基づく最適打順と継投策です。上下ボタンで打順を入れ替え、上位打線・中軸の指標変化も試せます。</p>
+        </div>
+        <div>
+          <button type="button" class="btn btn-ghost" onclick="resetOrder()">最適オーダーに戻す</button>
+        </div>
+      </div>
+
+      <div class="strategy-grid">
+        <div class="order-card">
+          <div class="awards-toolbar">
+            <h3 class="subpanel-title" style="border:0; padding:0;">打順シミュレーション（1番〜6番）</h3>
+          </div>
+          <div class="order-metrics-bar" id="order-metrics-bar">
+            <!-- Rendered by JS -->
+          </div>
+          <div id="order-list" style="display:grid; gap:var(--space-xs);">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div class="rotation-box">
+          <h3 class="subpanel-title">投手継投パターン＆守備スライド戦略</h3>
+          <div class="segmented-group" role="group" aria-label="継投パターンの選択" id="rotation-buttons">
+            <button type="button" class="seg-btn is-active" data-pattern="A" onclick="setRotationPattern('A')">パターンA：勝利至上型</button>
+            <button type="button" class="seg-btn" data-pattern="B" onclick="setRotationPattern('B')">パターンB：3枚継投型</button>
+          </div>
+          <div id="rotation-detail" style="display:grid; gap:var(--space-sm);">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. スコアラーからの贈る言葉＆出典 -->
+    <section class="closing-banner" aria-label="スコアラーからの贈る言葉">
+      <span class="section-kicker">CLOSING MESSAGE FROM SCORER</span>
+      <h2>常盤ヴィクターズ 6年生6名へ — 感動をありがとう！</h2>
+      <p>
+        スコアラーとしてベンチから、そして詳細なデータを通して、君たち6名の成長を誰よりも近くで見守ってきました。思うような結果が出ずに悩んだ日も、骨折や肘痛による離脱に悔しさを噛み締めた日もあったはずです。しかし、君たちはデータが証明する通り、たゆまぬ努力と工夫で課題を乗り越え、夏に向けて見事な大覚醒を遂げてくれました。
+      </p>
+      <p>
+        常盤ヴィクターズで積み上げた通算1,839打席の記憶と6,424球におよぶ投球ログは、君たちの努力の揺るぎない証であり、これからの野球人生を支える最高の財産です。仲間を思いやる献身的な姿勢と熱き情熱を胸に、自信を持って次のステージへ羽ばたいてください。
+      </p>
+      <div class="sources-note">
+        <strong>データ出典・集計注記：</strong>
+        <span>『スコアラー成績データファイル』『スコアラー打席詳細データファイル』『スコアラー投手成績データファイル』、期間別CSV（9–12期：2025/9/1–12/31、1–4期：2026/1/1–4/30、5–8期：2026/5/1–8/31）、および『常盤ヴィクターズ 栄光の選手表彰レポート』『スコアラー特別表彰・パフォーマンス称賛レポート』『詳細成績・戦略分析総合レポート』に基づき作成。</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // DATA LAYER (100% Grounded in Source Files)
+    // =========================================================================
+    const PLAYERS = [
+      {
+        id: `hayakawa`,
+        num: 8,
+        name: `早川 朝陽`,
+        kana: `はやかわ あさひ`,
+        hand: `左投左打`,
+        pos: `一塁手・外野手・投手`,
+        talent: `走攻守3拍子揃ったリードオフマン`,
+        injuryNote: ``,
+        award: {
+          badge: `AWARD 01`,
+          title: `三冠王・二刀流スラッガー賞`,
+          catchcopy: `圧巻の得点力と長打力を誇り、マウンドでも勝利を手繰り寄せる絶対的主軸`,
+          stats: [
+            { label: `打率`, value: `.370` },
+            { label: `OPS`, value: `1.041` },
+            { label: `勝利数`, value: `8勝` }
+          ],
+          message: `朝陽くん、チーム6冠級の大活躍と最多8勝おめでとう！秋の「転がして走る」スタイルから、冬春でスイング軌道を進化させて長打力を開花させ、夏には打率.421・得点圏打率.500という手がつけられない打者に成長した姿は圧巻でした。マウンドでも左腕から勝利を呼び込む頼もしさは、まさに常盤の大黒柱です！`,
+          highlights: [
+            `打率.370・60安打・6本塁打・OPS 1.041・ISO .229はいずれもチームトップ`,
+            `得点圏打率.397（夏場は.500）、41盗塁・成功率89.1%の走攻両面の決定力`,
+            `G/F比が秋4.25 → 冬春1.30 → 夏1.00へと進化し、確実性と長打を両立`
+          ]
+        },
+        strength: `圧倒的打力（打率.370 / OPS 1.041 / 6本塁打）とチーム最多8勝を誇る投打の二刀流パフォーマンス`,
+        nextStage: `投打二刀流の高い負荷に備え、登板翌日の肩肘セルフケア徹底と投球数80球以内の回数管理、および長打力を損なわない軸足の連動性維持`,
+        orderRole: `チームNo.1打者（OPS 1.041 / 本塁打6 / RISP .397）。初回から必ず打席を回す主軸`,
+        batting: {
+          total: { avg: 0.370, g: 66, pa: 183, ab: 162, h: 60, rbi: 34, r: 49, bb: 21, hbp: 0, so: 38, d2: 11, t3: 4, hr: 6, tb: 97, sac: 0, sf: 0, gidp: 0, sb: 41, cs: 5, sbRate: 89.1, obp: 0.443, slg: 0.599, ops: 1.041, risp: 0.397, go: 40, fo: 24, gf: 1.67 },
+          autumn: { avg: 0.354, g: 24, pa: 59, ab: 48, h: 17, rbi: 9, r: 13, bb: 11, hbp: 0, so: 10, d2: 2, t3: 2, hr: 0, tb: 23, sac: 0, sf: 0, gidp: 0, sb: 17, cs: 1, sbRate: 94.4, obp: 0.475, slg: 0.479, ops: 0.954, risp: 0.333, go: 17, fo: 4, gf: 4.25 },
+          spring: { avg: 0.333, g: 23, pa: 64, ab: 57, h: 19, rbi: 14, r: 16, bb: 7, hbp: 0, so: 15, d2: 4, t3: 0, hr: 4, tb: 35, sac: 0, sf: 0, gidp: 0, sb: 14, cs: 2, sbRate: 87.5, obp: 0.406, slg: 0.614, ops: 1.020, risp: 0.375, go: 13, fo: 10, gf: 1.30 },
+          summer: { avg: 0.421, g: 19, pa: 60, ab: 57, h: 24, rbi: 11, r: 20, bb: 3, hbp: 0, so: 13, d2: 5, t3: 2, hr: 2, tb: 39, sac: 0, sf: 0, gidp: 0, sb: 10, cs: 2, sbRate: 83.3, obp: 0.450, slg: 0.684, ops: 1.134, risp: 0.500, go: 10, fo: 10, gf: 1.00 }
+        },
+        pitching: {
+          total: { era: 5.17, g: 36, gs: 11, w: 8, l: 8, sv: 1, hld: 1, ip: `60.1`, pitches: 1216, sRate: 57.4, ha: 90, hr: 10, bb: 51, hbp: 6, so: 35, r: 93, er: 52, k9: 3.48, baa: 0.319, kb: 0.69, whip: 2.34, gf: 1.21 },
+          autumn: { era: 3.48, g: 11, gs: 3, w: 3, l: 5, sv: 0, hld: 0, ip: `20.2`, pitches: 395, sRate: 58.7, ha: 32, hr: 1, bb: 13, hbp: 4, so: 19, r: 35, er: 12, k9: 5.52, baa: 0.311, kb: 1.46, whip: 2.18, gf: 1.40 },
+          spring: { era: 6.92, g: 14, gs: 2, w: 0, l: 1, sv: 1, hld: 0, ip: `13.0`, pitches: 326, sRate: 52.1, ha: 16, hr: 1, bb: 21, hbp: 0, so: 6, r: 25, er: 15, k9: 2.77, baa: 0.271, kb: 0.29, whip: 2.85, gf: 1.33 },
+          summer: { era: 5.62, g: 11, gs: 6, w: 5, l: 2, sv: 0, hld: 1, ip: `26.2`, pitches: 495, sRate: 59.8, ha: 42, hr: 8, bb: 17, hbp: 2, so: 10, r: 33, er: 25, k9: 2.25, baa: 0.350, kb: 0.59, whip: 2.21, gf: 1.03 }
+        }
+      },
+      {
+        id: `fujii`,
+        num: 1,
+        name: `藤井 優陽`,
+        kana: `ふじい ゆうひ`,
+        hand: `左投左打`,
+        pos: `投手・中堅手`,
+        talent: `好調時は手が付けられないような活躍をする爆発力`,
+        injuryNote: `チーム最多93.1回・1791球を投げ抜いた鉄腕（肩肘ケア最優先）`,
+        award: {
+          badge: `AWARD 02`,
+          title: `劇的大進化＆超高確率スピードキング賞`,
+          catchcopy: `夏場防御率2.15への劇的脱皮と、相手バッテリーを無力化する圧巻の足攻`,
+          stats: [
+            { label: `夏防御率`, value: `2.15` },
+            { label: `通算盗塁`, value: `50個` },
+            { label: `盗塁成功率`, value: `96.2%` }
+          ],
+          message: `優陽くん、背番号1の大黒柱として93.1イニング・1,791球を投げ抜いたタフネスに心からの敬意を表します！秋の防御率7.36から冬春3.84、そして夏の2.15へと階段を駆け上がる劇的な進化は本当に感動的でした。さらに50盗塁で盗塁死わずか2という驚異の走塁技術は、常盤の最強の武器でした！`,
+          highlights: [
+            `防御率が秋7.36 → 冬春3.84 → 夏2.15（WHIP 1.43・被打率.215）へと劇的改善`,
+            `通算50盗塁・盗塁死2（成功率96.15%）で常時グリーンライトの韋駄天`,
+            `選球眼（31四球）で出塁率.410をマークし、47得点で攻撃を牽引`
+          ]
+        },
+        strength: `防御率2.15への劇的大進化（93.1回・1791球のタフネス）と盗塁成功率96.2%（50盗塁）のスピード`,
+        nextStage: `通算1791球を投げ抜いた肩肘への定期的なエコー検診と球数管理（70球上限）の徹底、および出塁率.410・走塁判断力のさらなる昇華`,
+        orderRole: `1番・中堅手。出塁率.410＆盗塁成功率96.2%でノーアウト二塁を作るスピードスター`,
+        batting: {
+          total: { avg: 0.252, g: 67, pa: 163, ab: 127, h: 32, rbi: 18, r: 47, bb: 31, hbp: 3, so: 31, d2: 4, t3: 3, hr: 0, tb: 42, sac: 2, sf: 0, gidp: 0, sb: 50, cs: 2, sbRate: 96.2, obp: 0.410, slg: 0.331, ops: 0.741, risp: 0.364, go: 36, fo: 23, gf: 1.57 },
+          autumn: { avg: 0.241, g: 28, pa: 73, ab: 54, h: 13, rbi: 4, r: 25, bb: 18, hbp: 1, so: 12, d2: 2, t3: 1, hr: 0, tb: 17, sac: 0, sf: 0, gidp: 0, sb: 28, cs: 1, sbRate: 96.6, obp: 0.438, slg: 0.315, ops: 0.753, risp: 0.250, go: 16, fo: 11, gf: 1.45 },
+          spring: { avg: 0.238, g: 24, pa: 51, ab: 42, h: 10, rbi: 7, r: 9, bb: 7, hbp: 1, so: 8, d2: 2, t3: 1, hr: 0, tb: 14, sac: 1, sf: 0, gidp: 0, sb: 11, cs: 1, sbRate: 91.7, obp: 0.360, slg: 0.333, ops: 0.693, risp: 0.500, go: 14, fo: 9, gf: 1.56 },
+          summer: { avg: 0.290, g: 15, pa: 39, ab: 31, h: 9, rbi: 7, r: 13, bb: 6, hbp: 1, so: 11, d2: 0, t3: 1, hr: 0, tb: 11, sac: 1, sf: 0, gidp: 0, sb: 11, cs: 0, sbRate: 100.0, obp: 0.421, slg: 0.355, ops: 0.776, risp: 0.357, go: 6, fo: 3, gf: 2.00 }
+        },
+        pitching: {
+          total: { era: 4.82, g: 38, gs: 34, w: 7, l: 16, sv: 0, hld: 1, ip: `93.1`, pitches: 1791, sRate: 58.3, ha: 120, hr: 17, bb: 49, hbp: 13, so: 61, r: 129, er: 75, k9: 3.92, baa: 0.283, kb: 1.24, whip: 1.81, gf: 1.25 },
+          autumn: { era: 7.36, g: 14, gs: 12, w: 3, l: 7, sv: 0, hld: 0, ip: `36.2`, pitches: 741, sRate: 57.8, ha: 60, hr: 7, bb: 18, hbp: 10, so: 23, r: 66, er: 45, k9: 3.76, baa: 0.343, kb: 1.28, whip: 2.13, gf: 1.25 },
+          spring: { era: 3.84, g: 13, gs: 11, w: 2, l: 6, sv: 0, hld: 1, ip: `34.1`, pitches: 663, sRate: 58.8, ha: 40, hr: 7, bb: 19, hbp: 1, so: 24, r: 50, er: 22, k9: 4.19, baa: 0.256, kb: 1.26, whip: 1.72, gf: 1.05 },
+          summer: { era: 2.15, g: 11, gs: 11, w: 2, l: 3, sv: 0, hld: 0, ip: `22.1`, pitches: 387, sRate: 58.7, ha: 20, hr: 3, bb: 12, hbp: 2, so: 14, r: 13, er: 8, k9: 3.76, baa: 0.215, kb: 1.17, whip: 1.43, gf: 1.64 }
+        }
+      },
+      {
+        id: `sogabe`,
+        num: 5,
+        name: `曽我部 碧`,
+        kana: `そがべ あおい`,
+        hand: `右投右打`,
+        pos: `三塁手・投手（抑え）`,
+        talent: `頼れるクローザー、相手チームの攻撃の火を消す投球`,
+        injuryNote: ``,
+        award: {
+          badge: `AWARD 03`,
+          title: `夏の大覚醒・ドクターK賞`,
+          catchcopy: `夏場OPS 1.196の爆発的オフェンスと、土壇場を力でねじ伏せる絶対的守護神`,
+          stats: [
+            { label: `夏打率`, value: `.425` },
+            { label: `奪三振率`, value: `6.23` },
+            { label: `通算SV`, value: `4セーブ` }
+          ],
+          message: `碧くん、夏の打撃大爆発とチーム最多63奪三振・4セーブの守護神ぶり、お見事でした！秋.266 → 冬春.326 → 夏.425（OPS 1.196！）とシーズン終盤にかけて急上昇した打棒は、まさに相手バッテリーの脅威でした。ピンチの終盤に三振で試合を締める姿は、チームに計り知れない安心感を与えてくれました！`,
+          highlights: [
+            `2026年夏は打率.425・出塁率.521・長打率.675・OPS 1.196の圧倒的破壊力`,
+            `通算奪三振率6.23（冬春は22.0回で30奪三振・奪三振率8.18）の制圧力`,
+            `チーム最多4セーブ・2ホールドを挙げた絶対的クローザー`
+          ]
+        },
+        strength: `夏場打率.425（OPS 1.196）の爆発力と通算奪三振率6.23を誇る圧倒的制圧性`,
+        nextStage: `通算ストライク率（53.8%）向上に向けたリリースポイントの安定化と、ハイレバレッジ登板後の前腕屈筋群・肩甲骨周囲のストレッチケア徹底`,
+        orderRole: `4番・三塁手（兼抑え）。夏場OPS 1.196の爆発力で走者を一気に還すポイントゲッター`,
+        batting: {
+          total: { avg: 0.327, g: 65, pa: 174, ab: 147, h: 48, rbi: 30, r: 43, bb: 25, hbp: 2, so: 27, d2: 6, t3: 3, hr: 2, tb: 66, sac: 0, sf: 0, gidp: 1, sb: 38, cs: 6, sbRate: 86.4, obp: 0.431, slg: 0.449, ops: 0.880, risp: 0.329, go: 48, fo: 23, gf: 2.09 },
+          autumn: { avg: 0.266, g: 28, pa: 75, ab: 64, h: 17, rbi: 8, r: 18, bb: 9, hbp: 2, so: 12, d2: 2, t3: 1, hr: 0, tb: 21, sac: 0, sf: 0, gidp: 1, sb: 21, cs: 3, sbRate: 87.5, obp: 0.373, slg: 0.328, ops: 0.701, risp: 0.267, go: 25, fo: 10, gf: 2.50 },
+          spring: { avg: 0.326, g: 20, pa: 51, ab: 43, h: 14, rbi: 10, r: 11, bb: 8, hbp: 0, so: 7, d2: 2, t3: 1, hr: 0, tb: 18, sac: 0, sf: 0, gidp: 0, sb: 13, cs: 1, sbRate: 92.9, obp: 0.431, slg: 0.419, ops: 0.850, risp: 0.364, go: 14, fo: 8, gf: 1.75 },
+          summer: { avg: 0.425, g: 17, pa: 48, ab: 40, h: 17, rbi: 12, r: 14, bb: 8, hbp: 0, so: 8, d2: 2, t3: 1, hr: 2, tb: 27, sac: 0, sf: 0, gidp: 0, sb: 4, cs: 2, sbRate: 66.7, obp: 0.521, slg: 0.675, ops: 1.196, risp: 0.389, go: 9, fo: 5, gf: 1.80 }
+        },
+        pitching: {
+          total: { era: 5.64, g: 38, gs: 5, w: 4, l: 7, sv: 4, hld: 2, ip: `60.2`, pitches: 1280, sRate: 53.8, ha: 71, hr: 8, bb: 63, hbp: 15, so: 63, r: 100, er: 57, k9: 6.23, baa: 0.280, kb: 1.00, whip: 2.21, gf: 0.98 },
+          autumn: { era: 7.33, g: 11, gs: 3, w: 1, l: 1, sv: 0, hld: 0, ip: `18.0`, pitches: 400, sRate: 55.0, ha: 27, hr: 2, bb: 21, hbp: 3, so: 15, r: 45, er: 22, k9: 5.00, baa: 0.325, kb: 0.71, whip: 2.67, gf: 2.00 },
+          spring: { era: 3.82, g: 13, gs: 0, w: 2, l: 2, sv: 1, hld: 1, ip: `22.0`, pitches: 456, sRate: 53.3, ha: 23, hr: 3, bb: 21, hbp: 7, so: 30, r: 22, er: 14, k9: 8.18, baa: 0.267, kb: 1.43, whip: 2.00, gf: 1.00 },
+          summer: { era: 6.10, g: 14, gs: 2, w: 1, l: 4, sv: 3, hld: 1, ip: `20.2`, pitches: 424, sRate: 53.1, ha: 21, hr: 3, bb: 21, hbp: 5, so: 18, r: 33, er: 21, k9: 5.23, baa: 0.247, kb: 0.86, whip: 2.03, gf: 0.53 }
+        }
+      },
+      {
+        id: `nakashima`,
+        num: 10,
+        name: `中島 克`,
+        kana: `なかしま かつみ`,
+        hand: `右投右打`,
+        pos: `遊撃手・投手（救援）`,
+        talent: `空振りが少ないしぶとい打撃で相手投手を苦しめる。安定感でチームを支えるキャプテン`,
+        injuryNote: ``,
+        award: {
+          badge: `AWARD 04`,
+          title: `鉄人＆リードオフ・最高峰キャプテン賞`,
+          catchcopy: `驚異の併殺打ゼロと高い出塁・走塁能力でチームを鼓舞し続けた主将`,
+          stats: [
+            { label: `出場試合`, value: `70試合` },
+            { label: `通算得点`, value: `62得点` },
+            { label: `併殺打`, value: `0本` }
+          ],
+          message: `克くん、キャプテンとして最多70試合に出場し、62得点でホームを踏み続けた姿勢に感謝しかありません！196打席で三振わずか13個（三振率6.6%）というしぶとさと、163打数で併殺打0本という徹底したチームバッティングは、背番号10にふさわしいお手本でした。夏場の得点圏打率.500の勝負強さも最高でした！`,
+          highlights: [
+            `チーム最多70試合出場・最多62得点・最多29四球（三振率わずか6.6%）`,
+            `通算併殺打0本（G/F比2.26）と43盗塁（成功率87.8%）の高い確実性`,
+            `2026年夏は打率.340・OPS .950・17打点・得点圏打率.500の大活躍`
+          ]
+        },
+        strength: `70試合出場・62得点・併殺打0本（三振率6.6%）が示す高い確実性とキャプテンシー`,
+        nextStage: `高い運動強度に対応する股関節可動域の維持・足底ケアと、現状の高いG/F比（2.26）を活かした野手の間を抜くライナー・ゴロ打撃の更なる磨き上げ`,
+        orderRole: `2番・遊撃手。出塁率.410＆併殺打0本、43盗塁の機動力で攻撃を加速させる起爆剤`,
+        batting: {
+          total: { avg: 0.301, g: 70, pa: 196, ab: 163, h: 49, rbi: 31, r: 62, bb: 29, hbp: 2, so: 13, d2: 10, t3: 4, hr: 3, tb: 76, sac: 1, sf: 1, gidp: 0, sb: 43, cs: 6, sbRate: 87.8, obp: 0.410, slg: 0.466, ops: 0.877, risp: 0.365, go: 70, fo: 31, gf: 2.26 },
+          autumn: { avg: 0.297, g: 28, pa: 83, ab: 64, h: 19, rbi: 7, r: 26, bb: 18, hbp: 0, so: 3, d2: 4, t3: 2, hr: 0, tb: 27, sac: 1, sf: 0, gidp: 0, sb: 22, cs: 3, sbRate: 88.0, obp: 0.451, slg: 0.422, ops: 0.873, risp: 0.318, go: 33, fo: 9, gf: 3.67 },
+          spring: { avg: 0.265, g: 23, pa: 59, ab: 49, h: 13, rbi: 7, r: 13, bb: 8, hbp: 2, so: 8, d2: 2, t3: 1, hr: 1, tb: 20, sac: 0, sf: 0, gidp: 0, sb: 12, cs: 3, sbRate: 80.0, obp: 0.390, slg: 0.408, ops: 0.798, risp: 0.263, go: 17, fo: 10, gf: 1.70 },
+          summer: { avg: 0.340, g: 19, pa: 54, ab: 50, h: 17, rbi: 17, r: 23, bb: 3, hbp: 0, so: 2, d2: 4, t3: 1, hr: 2, tb: 29, sac: 0, sf: 1, gidp: 0, sb: 9, cs: 0, sbRate: 100.0, obp: 0.370, slg: 0.580, ops: 0.950, risp: 0.500, go: 20, fo: 12, gf: 1.67 }
+        },
+        pitching: {
+          total: { era: 7.34, g: 21, gs: 2, w: 1, l: 3, sv: 1, hld: 3, ip: `34.1`, pitches: 686, sRate: 55.7, ha: 45, hr: 2, bb: 36, hbp: 5, so: 23, r: 58, er: 42, k9: 4.02, baa: 0.298, kb: 0.64, whip: 2.36, gf: 1.41 },
+          autumn: { era: 11.25, g: 7, gs: 1, w: 0, l: 2, sv: 1, hld: 1, ip: `10.2`, pitches: 225, sRate: 55.1, ha: 23, hr: 1, bb: 13, hbp: 0, so: 6, r: 28, er: 20, k9: 3.38, baa: 0.418, kb: 0.46, whip: 3.38, gf: 2.25 },
+          spring: { era: 5.08, g: 8, gs: 1, w: 0, l: 1, sv: 0, hld: 1, ip: `13.0`, pitches: 238, sRate: 57.6, ha: 12, hr: 0, bb: 10, hbp: 3, so: 10, r: 16, er: 11, k9: 4.62, baa: 0.218, kb: 1.00, whip: 1.69, gf: 1.13 },
+          summer: { era: 6.19, g: 6, gs: 0, w: 1, l: 0, sv: 0, hld: 1, ip: `10.2`, pitches: 223, sRate: 54.3, ha: 10, hr: 1, bb: 13, hbp: 2, so: 7, r: 14, er: 11, k9: 3.94, baa: 0.244, kb: 0.54, whip: 2.16, gf: 1.18 }
+        }
+      },
+      {
+        id: `kan`,
+        num: 4,
+        name: `菅 湊`,
+        kana: `かん みなと`,
+        hand: `右投右打`,
+        pos: `二塁手・投手（先発）`,
+        talent: `満塁時に打撃結果が向上。ピンチのイニング途中でも平常心で投げられる強心臓`,
+        injuryNote: `4月はじめ〜6月いっぱい「足の骨折」から見事に復帰`,
+        award: {
+          badge: `AWARD 05`,
+          title: `最優秀防御率＆不屈の復活賞`,
+          catchcopy: `骨折の試練を克服し、無駄のない投球術でゲームを組み立てた無比のエース`,
+          stats: [
+            { label: `防御率`, value: `4.59` },
+            { label: `S率`, value: `57.1%` },
+            { label: `通算打点`, value: `23打点` }
+          ],
+          message: `湊くん、チームNo.1の最優秀防御率4.59の達成、そして春の足の骨折を乗り越えての復活、本当におめでとう！ピンチの場面での緊急登板でも顔色ひとつ変えずにストライクを先行させ、復帰後の夏には防御率2.70（ストライク率61.8%！）を叩き出した精神力は、仲間全員に勇気を与えてくれました。満塁での頼もしさも最高でした！`,
+          highlights: [
+            `主力投手陣でチーム1位の通算防御率4.59（68.0回・ストライク率57.1%）`,
+            `4〜6月の骨折離脱を克服し、夏場は防御率2.70（S% 61.8%）で完全復活`,
+            `夏場の復帰後も11試合で7打点・得点圏打率.333と勝負強さを発揮`
+          ]
+        },
+        strength: `通算防御率4.59のゲームメイク能力と、足の骨折を乗り越えた不屈の精神力・強心臓`,
+        nextStage: `通算防御率4.59を誇る打たせて取る省球数投球の継続と、体幹の回転軸を意識した強振しないセンター〜右方向へのコンタクト技術の再定着`,
+        orderRole: `5番・二塁手（兼先発投手）。チャンスや満塁の場面で勝負強さを発揮するクラッチヒッター`,
+        batting: {
+          total: { avg: 0.188, g: 60, pa: 135, ab: 112, h: 21, rbi: 23, r: 24, bb: 18, hbp: 1, so: 35, d2: 4, t3: 0, hr: 2, tb: 31, sac: 4, sf: 0, gidp: 1, sb: 18, cs: 6, sbRate: 75.0, obp: 0.305, slg: 0.277, ops: 0.582, risp: 0.288, go: 36, fo: 17, gf: 2.12 },
+          autumn: { avg: 0.146, g: 26, pa: 52, ab: 41, h: 6, rbi: 6, r: 8, bb: 6, hbp: 1, so: 16, d2: 1, t3: 0, hr: 1, tb: 10, sac: 4, sf: 0, gidp: 0, sb: 6, cs: 3, sbRate: 66.7, obp: 0.271, slg: 0.244, ops: 0.515, risp: 0.174, go: 11, fo: 6, gf: 1.83 },
+          spring: { avg: 0.234, g: 23, pa: 55, ab: 47, h: 11, rbi: 10, r: 10, bb: 8, hbp: 0, so: 12, d2: 3, t3: 0, hr: 0, tb: 14, sac: 0, sf: 0, gidp: 0, sb: 12, cs: 3, sbRate: 80.0, obp: 0.345, slg: 0.298, ops: 0.643, risp: 0.400, go: 16, fo: 7, gf: 2.29 },
+          summer: { avg: 0.167, g: 11, pa: 28, ab: 24, h: 4, rbi: 7, r: 6, bb: 4, hbp: 0, so: 7, d2: 0, t3: 0, hr: 1, tb: 7, sac: 0, sf: 0, gidp: 1, sb: 0, cs: 0, sbRate: 0.0, obp: 0.286, slg: 0.292, ops: 0.577, risp: 0.333, go: 9, fo: 4, gf: 2.25 }
+        },
+        pitching: {
+          total: { era: 4.59, g: 33, gs: 19, w: 3, l: 10, sv: 0, hld: 1, ip: `68.0`, pitches: 1281, sRate: 57.1, ha: 96, hr: 12, bb: 52, hbp: 7, so: 37, r: 117, er: 52, k9: 3.26, baa: 0.299, kb: 0.71, whip: 2.18, gf: 1.03 },
+          autumn: { era: 3.64, g: 14, gs: 9, w: 1, l: 3, sv: 0, hld: 1, ip: `31.1`, pitches: 551, sRate: 53.9, ha: 29, hr: 1, bb: 27, hbp: 4, so: 17, r: 39, er: 19, k9: 3.26, baa: 0.223, kb: 0.63, whip: 1.79, gf: 0.81 },
+          spring: { era: 6.00, g: 14, gs: 10, w: 1, l: 7, sv: 0, hld: 0, ip: `30.0`, pitches: 620, sRate: 59.2, ha: 54, hr: 8, bb: 22, hbp: 2, so: 18, r: 68, er: 30, k9: 3.60, baa: 0.344, kb: 0.82, whip: 2.53, gf: 1.38 },
+          summer: { era: 2.70, g: 5, gs: 0, w: 1, l: 0, sv: 0, hld: 0, ip: `6.2`, pitches: 110, sRate: 61.8, ha: 13, hr: 3, bb: 3, hbp: 1, so: 2, r: 10, er: 3, k9: 1.80, baa: 0.382, kb: 0.67, whip: 2.40, gf: 0.91 }
+        }
+      },
+      {
+        id: `watanabe`,
+        num: 6,
+        name: `渡部 斗葵`,
+        kana: `わたなべ とうき`,
+        hand: `右投右打`,
+        pos: `捕手・一塁手・外野手・投手`,
+        talent: `複数ポジションをこなすユーティリティ性と献身的なチームファースト思考`,
+        injuryNote: `5月はじめ〜6月いっぱい「肘痛」から復帰しチームに貢献`,
+        award: {
+          badge: `AWARD 06`,
+          title: `つなぎのスペシャリスト＆不撓不屈賞`,
+          catchcopy: `肘痛から復帰し、徹底したゴロ打ちと小技でチャンスを拡大し続けたバイプレイヤー`,
+          stats: [
+            { label: `G/F比`, value: `3.59` },
+            { label: `通算犠打`, value: `6本` },
+            { label: `盗塁成功率`, value: `85.3%` }
+          ],
+          message: `斗葵くん、肘痛という試練を乗り越えてグラウンドに戻り、捕手・内野・外野とチームのために全力を尽くしてくれた姿は本当に立派でした！安打数（23本）を大きく上回る計31個の死四球を選び出した粘り強さ、チーム1位のG/F比3.59のゴロ打ち、そして最多6犠打は、「自分がチームのためにできること」を体現した最高の記録です！`,
+          highlights: [
+            `G/F比3.59（ゴロ61 / フライ17）で相手守備にプレッシャーをかけ続けた繋ぎ役`,
+            `チーム最多の犠打6本、計31死四球（四球28・死球3）の高い選球眼と出塁力`,
+            `29盗塁・盗塁死5（成功率85.3%）の機動力とマルチポジションの献身性`
+          ]
+        },
+        strength: `G/F比3.59・犠打6本が示す献身性と通算28四球（計31死四球）の高い出塁能力`,
+        nextStage: `捕手守備による疲労（股関節・腰部）のリストア習慣化と、圧倒的なG/F比（3.59）と選球眼を活かしたライナー性コンタクトによる出塁スタイルの復活`,
+        orderRole: `6番・捕手（または右翼）。G/F比3.59のゴロ打ちと犠打・四球で1番へ繋ぐ名バイプレイヤー`,
+        batting: {
+          total: { avg: 0.180, g: 68, pa: 166, ab: 128, h: 23, rbi: 22, r: 29, bb: 28, hbp: 3, so: 24, d2: 1, t3: 0, hr: 0, tb: 24, sac: 6, sf: 1, gidp: 0, sb: 29, cs: 5, sbRate: 85.3, obp: 0.338, slg: 0.188, ops: 0.525, risp: 0.193, go: 61, fo: 17, gf: 3.59 },
+          autumn: { avg: 0.260, g: 29, pa: 71, ab: 50, h: 13, rbi: 10, r: 15, bb: 12, hbp: 3, so: 9, d2: 1, t3: 0, hr: 0, tb: 14, sac: 6, sf: 0, gidp: 0, sb: 17, cs: 4, sbRate: 81.0, obp: 0.431, slg: 0.280, ops: 0.711, risp: 0.263, go: 20, fo: 8, gf: 2.50 },
+          spring: { avg: 0.125, g: 24, pa: 57, ab: 48, h: 6, rbi: 7, r: 7, bb: 9, hbp: 0, so: 10, d2: 0, t3: 0, hr: 0, tb: 6, sac: 0, sf: 0, gidp: 0, sb: 10, cs: 1, sbRate: 90.9, obp: 0.263, slg: 0.125, ops: 0.388, risp: 0.190, go: 25, fo: 4, gf: 6.25 },
+          summer: { avg: 0.133, g: 15, pa: 38, ab: 30, h: 4, rbi: 5, r: 7, bb: 7, hbp: 0, so: 5, d2: 0, t3: 0, hr: 0, tb: 4, sac: 0, sf: 1, gidp: 0, sb: 2, cs: 0, sbRate: 100.0, obp: 0.289, slg: 0.133, ops: 0.423, risp: 0.118, go: 16, fo: 5, gf: 3.20 }
+        },
+        pitching: {
+          total: { era: 10.80, g: 6, gs: 2, w: 1, l: 1, sv: 0, hld: 1, ip: `6.2`, pitches: 170, sRate: 43.5, ha: 11, hr: 0, bb: 11, hbp: 1, so: 4, r: 18, er: 12, k9: 3.60, baa: 0.355, kb: 0.36, whip: 3.30, gf: 1.14 },
+          autumn: { era: 12.00, g: 4, gs: 1, w: 0, l: 1, sv: 0, hld: 1, ip: `4.0`, pitches: 82, sRate: 46.3, ha: 6, hr: 0, bb: 5, hbp: 0, so: 1, r: 10, er: 8, k9: 1.50, baa: 0.333, kb: 0.20, whip: 2.75, gf: 1.50 },
+          spring: { era: 9.00, g: 2, gs: 1, w: 1, l: 0, sv: 0, hld: 0, ip: `2.2`, pitches: 88, sRate: 40.9, ha: 5, hr: 0, bb: 6, hbp: 1, so: 3, r: 8, er: 4, k9: 6.75, baa: 0.385, kb: 0.50, whip: 4.12, gf: 0.67 },
+          summer: null
+        }
+      }
+    ];
+
+    const OPTIMAL_ORDER_IDS = [`fujii`, `nakashima`, `hayakawa`, `sogabe`, `kan`, `watanabe`];
+
+    const ROTATION_PATTERNS = {
+      A: {
+        title: `パターンA：勝利至上型・標準継投`,
+        steps: [
+          { role: `先発（5〜6回）`, player: `#1 藤井 優陽`, note: `夏場防御率2.15の鉄腕エース。球数上限70〜80球を目安に試合を作る。` },
+          { role: `抑え（最終回）`, player: `#5 曽我部 碧`, note: `奪三振率6.23・4セーブの絶対的守護神が、終盤のハイレバレッジ局面を三振で締める。` }
+        ],
+        slideNote: `三塁手・曽我部が登板する際、一塁手・早川が三塁へスライドし、ベンチの控え野手（または渡部）が一塁へ。中堅手・藤井はセンターに残り外野の要を維持します。`
+      },
+      B: {
+        title: `パターンB：ゲームメイク・3枚継投型`,
+        steps: [
+          { role: `先発（4〜5回）`, player: `#4 菅 湊`, note: `通算防御率4.59・ストライク率57.1%（夏61.8%）の省球数投球で試合序盤〜中盤を安定化。` },
+          { role: `第2先発 / 救援（2〜3回）`, player: `#8 早川 朝陽`, note: `チーム最多8勝を誇る左の主戦。右打者・左打者を問わず出どころのわかりづらいフォームで勝利を引き寄せる。` },
+          { role: `抑え（最終回）`, player: `#5 曽我部 碧`, note: `最終回のマウンドを託し、勝利の方程式を完結させる。` }
+        ],
+        slideNote: `先発の二塁手・菅が降板後は二塁守備へ戻り、一塁手・早川が登板する際は捕手・渡部または控え野手が一塁へ。中島（遊撃）と菅（二塁）のセンターラインを崩さず守備力を保ちます。`
+      }
+    };
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let openAwards = new Set([`hayakawa`]);
+    let activePlayerId = `hayakawa`;
+    let guidanceListView = false;
+    let activeTrendMetric = `avg`;
+    let tablePeriod = `total`;
+    let tableCategory = `batting`;
+    let sortKey = `avg`;
+    let sortDir = `desc`;
+    let currentOrder = [...OPTIMAL_ORDER_IDS];
+    let currentRotation = `A`;
+    let trendsChartInstance = null;
+    let spotlightChartInstance = null;
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function fmtRate(val) {
+      if (val === null || val === undefined || isNaN(val)) return `—`;
+      if (val >= 1) return val.toFixed(3);
+      return `.` + val.toFixed(3).split(`.`)[1];
+    }
+
+    function fmtDec(val, digits) {
+      if (val === null || val === undefined || isNaN(val)) return `—`;
+      return val.toFixed(digits);
+    }
+
+    function getPlayer(id) {
+      return PLAYERS.find(function(p) { return p.id === id; }) || PLAYERS[0];
+    }
+
+    // =========================================================================
+    // SECTION 1: AWARDS
+    // =========================================================================
+    function renderAwards() {
+      const grid = document.getElementById(`awards-grid`);
+      if (!grid) return;
+
+      grid.innerHTML = PLAYERS.map(function(p) {
+        const isOpen = openAwards.has(p.id);
+        const statsHtml = p.award.stats.map(function(s) {
+          return `
+            <div class="award-stat-item">
+              <span class="award-stat-label">${s.label}</span>
+              <span class="award-stat-val">${s.value}</span>
+            </div>
+          `;
+        }).join(``);
+
+        const highlightsHtml = p.award.highlights.map(function(h) {
+          return `<li>${h}</li>`;
+        }).join(``);
+
+        return `
+          <article class="award-card ${isOpen ? `is-open` : ``}" id="award-card-${p.id}">
+            <button type="button" class="award-trigger" aria-expanded="${isOpen ? `true` : `false`}" aria-controls="award-detail-${p.id}" onclick="toggleAward('${p.id}')">
+              <div class="award-top-row">
+                <span class="award-badge">${p.award.badge}</span>
+                <span class="uniform-num">#${p.num}</span>
+              </div>
+              <h3 class="award-title">${p.award.title}</h3>
+              <div class="award-player-line">
+                <span class="award-player-name">${p.name}</span>
+                <span class="award-player-kana">（${p.kana} / ${p.hand}）</span>
+              </div>
+              <p class="award-catch">${p.award.catchcopy}</p>
+              <div class="award-stats-strip">
+                ${statsHtml}
+              </div>
+              <div class="award-toggle-cue">
+                <span>${isOpen ? `詳細メッセージを閉じる` : `クリックして詳細・メッセージを開く`}</span>
+                <svg class="award-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+            </button>
+            <div class="award-detail" id="award-detail-${p.id}">
+              <div class="award-message-box">
+                <span class="award-message-label">スコアラーからの祝福メッセージ</span>
+                <p class="award-message-text">${p.award.message}</p>
+              </div>
+              <ul class="award-highlights">
+                ${highlightsHtml}
+              </ul>
+              <div class="award-detail-actions">
+                <button type="button" class="btn btn-secondary" onclick="jumpToPlayer('${p.id}')">
+                  ${p.name}選手の振り返り＆飛躍指針を見る
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      const toggleAllBtn = document.getElementById(`toggle-all-awards-btn`);
+      if (toggleAllBtn) {
+        toggleAllBtn.textContent = openAwards.size === PLAYERS.length
+          ? `すべてのメッセージを閉じる`
+          : `すべてのメッセージを開く`;
+      }
+    }
+
+    function toggleAward(id) {
+      if (openAwards.has(id)) {
+        openAwards.delete(id);
+      } else {
+        openAwards.add(id);
+      }
+      renderAwards();
+    }
+
+    function toggleAllAwards() {
+      if (openAwards.size === PLAYERS.length) {
+        openAwards.clear();
+      } else {
+        PLAYERS.forEach(function(p) { openAwards.add(p.id); });
+      }
+      renderAwards();
+    }
+
+    function jumpToPlayer(id) {
+      activePlayerId = id;
+      if (guidanceListView) {
+        guidanceListView = false;
+        updateGuidanceModeUI();
+      }
+      renderPlayerTabs();
+      renderPlayerSpotlight();
+      const target = document.getElementById(`players-section`);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    // =========================================================================
+    // SECTION 2: PLAYER SPOTLIGHT & FUTURE GUIDANCE
+    // =========================================================================
+    function renderPlayerTabs() {
+      const container = document.getElementById(`player-tabs`);
+      if (!container) return;
+
+      container.innerHTML = PLAYERS.map(function(p) {
+        const active = p.id === activePlayerId;
+        return `
+          <button type="button" role="tab" aria-selected="${active ? `true` : `false`}" class="player-tab ${active ? `is-active` : ``}" onclick="selectPlayer('${p.id}')">
+            <span class="tab-num">#${p.num}</span>
+            <span>${p.name}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function selectPlayer(id) {
+      activePlayerId = id;
+      renderPlayerTabs();
+      renderPlayerSpotlight();
+    }
+
+    function toggleGuidanceView() {
+      guidanceListView = !guidanceListView;
+      updateGuidanceModeUI();
+    }
+
+    function updateGuidanceModeUI() {
+      const tabMode = document.getElementById(`player-tab-mode`);
+      const listMode = document.getElementById(`player-all-guidance-mode`);
+      const btn = document.getElementById(`toggle-guidance-mode-btn`);
+      if (!tabMode || !listMode || !btn) return;
+
+      if (guidanceListView) {
+        tabMode.classList.add(`is-hidden`);
+        listMode.classList.remove(`is-hidden`);
+        btn.textContent = `選手別タブ表示に戻す`;
+        renderAllGuidelinesGrid();
+      } else {
+        tabMode.classList.remove(`is-hidden`);
+        listMode.classList.add(`is-hidden`);
+        btn.textContent = `6名の飛躍指針を一覧で比較する`;
+        renderPlayerSpotlight();
+      }
+    }
+
+    function renderAllGuidelinesGrid() {
+      const grid = document.getElementById(`guidelines-grid`);
+      if (!grid) return;
+
+      grid.innerHTML = PLAYERS.map(function(p) {
+        return `
+          <article class="guideline-summary-card">
+            <div class="award-top-row">
+              <div class="award-player-line">
+                <span class="uniform-num">#${p.num}</span>
+                <span class="award-player-name" style="font-size:1.2rem;">${p.name}</span>
+              </div>
+              <span class="tag-stamp">${p.hand}</span>
+            </div>
+            <div class="guidance-card guidance-card--strength">
+              <span class="guidance-heading">これまでの最大の強み（武器）</span>
+              <p class="guidance-copy">${p.strength}</p>
+            </div>
+            <div class="guidance-card guidance-card--next">
+              <span class="guidance-heading">次のステージでさらに伸ばすべきポイント</span>
+              <p class="guidance-copy">${p.nextStage}</p>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderPlayerSpotlight() {
+      const panel = document.getElementById(`player-spotlight`);
+      if (!panel) return;
+      const p = getPlayer(activePlayerId);
+
+      const injuryTag = p.injuryNote
+        ? `<span class="tag-stamp ${p.id === `fujii` ? `tag-stamp--green` : `tag-stamp--warn`}">${p.injuryNote}</span>`
+        : ``;
+
+      const periodRows = [
+        { key: `autumn`, label: `2025秋（9–12期）` },
+        { key: `spring`, label: `2026冬春（1–4期）` },
+        { key: `summer`, label: `2026夏（5–8期）` },
+        { key: `total`, label: `通算（全期間）` }
+      ].map(function(row) {
+        const b = p.batting[row.key];
+        const pt = p.pitching[row.key];
+        const eraStr = pt ? fmtDec(pt.era, 2) : `—`;
+        const k9Str = pt ? fmtDec(pt.k9, 2) : `—`;
+        const ipStr = pt ? pt.ip : `—`;
+        return `
+          <tr>
+            <td><strong>${row.label}</strong></td>
+            <td>${fmtRate(b.avg)}</td>
+            <td>${fmtDec(b.ops, 3)}</td>
+            <td>${fmtRate(b.risp)}</td>
+            <td>${fmtDec(b.gf, 2)}</td>
+            <td>${b.sb} (${fmtDec(b.sbRate, 1)}%)</td>
+            <td>${eraStr}</td>
+            <td>${ipStr}</td>
+            <td>${k9Str}</td>
+          </tr>
+        `;
+      }).join(``);
+
+      panel.innerHTML = `
+        <div class="spotlight-header">
+          <div class="spotlight-id">
+            <div class="spotlight-jersey">
+              <span class="spotlight-jersey-label">NO.</span>
+              <span class="spotlight-jersey-num">${p.num}</span>
+            </div>
+            <div class="spotlight-name-wrap">
+              <div class="spotlight-name-row">
+                <h3 class="spotlight-name">${p.name}</h3>
+                <span class="spotlight-kana">${p.kana}</span>
+              </div>
+              <div class="spotlight-meta-tags">
+                <span class="tag-stamp">${p.hand}</span>
+                <span class="tag-stamp">主守備：${p.pos}</span>
+                <span class="tag-stamp tag-stamp--green">${p.award.title}</span>
+                ${injuryTag}
+              </div>
+            </div>
+          </div>
+
+          <div class="spotlight-talent-box">
+            <span class="spotlight-talent-label">スコアラー定性メモ（球児たちの才能）</span>
+            <p class="spotlight-talent-text">${p.talent}</p>
+          </div>
+        </div>
+
+        <div class="spotlight-body">
+          <div class="spotlight-col">
+            <h4 class="subpanel-title">時期別の成長ストーリー（打撃＆投球推移）</h4>
+            <div class="mini-period-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>期間</th>
+                    <th>打率</th>
+                    <th>OPS</th>
+                    <th>得点圏</th>
+                    <th>G/F比</th>
+                    <th>盗塁(率)</th>
+                    <th>防御率</th>
+                    <th>投球回</th>
+                    <th>奪三振率</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${periodRows}
+                </tbody>
+              </table>
+            </div>
+            <div class="mini-chart-box">
+              <span class="figure-label">${p.name}選手の期別推移（打率 / OPS・防御率）</span>
+              <div class="chart-wrap-sm">
+                <canvas id="spotlight-chart" aria-label="${p.name}の時期別成績チャート"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="spotlight-col">
+            <h4 class="subpanel-title">未来への飛躍指針</h4>
+            <div class="guidance-card guidance-card--strength">
+              <span class="guidance-heading">これまでの最大の強み（武器）</span>
+              <p class="guidance-copy">${p.strength}</p>
+            </div>
+            <div class="guidance-card guidance-card--next">
+              <span class="guidance-heading">次のステージでさらに伸ばすべきポイント</span>
+              <p class="guidance-copy">${p.nextStage}</p>
+            </div>
+            <div class="guidance-card">
+              <span class="guidance-heading">通算ハイライト（打撃・投手詳細）</span>
+              <p class="guidance-copy">
+                打撃：${p.batting.total.g}試合 / ${p.batting.total.pa}打席 / ${p.batting.total.h}安打 / ${p.batting.total.hr}本塁打 / ${p.batting.total.rbi}打点 / ${p.batting.total.r}得点 / 出塁率${fmtRate(p.batting.total.obp)}<br>
+                投手：${p.pitching.total.g}登板（${p.pitching.total.gs}先発） / ${p.pitching.total.w}勝${p.pitching.total.l}敗${p.pitching.total.sv}S / ${p.pitching.total.ip}回 / ${p.pitching.total.pitches}球（S率${fmtDec(p.pitching.total.sRate, 1)}%）
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderSpotlightChart(p);
+    }
+
+    function renderSpotlightChart(player) {
+      const canvas = document.getElementById(`spotlight-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      if (spotlightChartInstance) {
+        spotlightChartInstance.destroy();
+      }
+
+      const labels = [`2025秋 (9-12期)`, `2026冬春 (1-4期)`, `2026夏 (5-8期)`];
+      const opsData = [player.batting.autumn.ops, player.batting.spring.ops, player.batting.summer.ops];
+      const avgData = [player.batting.autumn.avg, player.batting.spring.avg, player.batting.summer.avg];
+      const eraData = [
+        player.pitching.autumn ? player.pitching.autumn.era : null,
+        player.pitching.spring ? player.pitching.spring.era : null,
+        player.pitching.summer ? player.pitching.summer.era : null
+      ];
+
+      const navy = getToken(`--data-1`);
+      const brass = getToken(`--data-2`);
+      const green = getToken(`--data-3`);
+      const gridColor = getToken(`--outline-variant`);
+      const textColor = getToken(`--on-surface-variant`);
+
+      spotlightChartInstance = new Chart(canvas, {
+        type: `line`,
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: `OPS`,
+              data: opsData,
+              borderColor: navy,
+              backgroundColor: navy,
+              borderWidth: 2.5,
+              tension: 0.2,
+              yAxisID: `y`
+            },
+            {
+              label: `打率`,
+              data: avgData,
+              borderColor: brass,
+              backgroundColor: brass,
+              borderWidth: 2.5,
+              tension: 0.2,
+              yAxisID: `y`
+            },
+            {
+              label: `防御率 (右軸)`,
+              data: eraData,
+              borderColor: green,
+              backgroundColor: green,
+              borderWidth: 2,
+              borderDash: [5, 4],
+              tension: 0.2,
+              spanGaps: false,
+              yAxisID: `y1`
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: `index`, intersect: false },
+          plugins: {
+            legend: {
+              position: `bottom`,
+              labels: { color: textColor, boxWidth: 14, font: { size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { size: 11 } }
+            },
+            y: {
+              type: `linear`,
+              position: `left`,
+              min: 0,
+              suggestedMax: 1.25,
+              grid: { color: gridColor },
+              ticks: { color: textColor, font: { size: 11 } }
+            },
+            y1: {
+              type: `linear`,
+              position: `right`,
+              min: 0,
+              suggestedMax: 10,
+              grid: { drawOnChartArea: false },
+              ticks: { color: green, font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // SECTION 3: TEAM SEASONAL TRENDS CHART
+    // =========================================================================
+    const TREND_CONFIG = {
+      avg: {
+        subtitle: `指標：打率（2025秋 → 2026冬春 → 2026夏）`,
+        yMin: 0.1,
+        yMax: 0.45,
+        insightsTitle: `打率推移の注目ポイント`,
+        insights: [
+          `<strong>夏場の4人同時ピーク：</strong>早川（.421）、曽我部（.425）、中島（.340）、藤井（.290）の4名が5–8月期に自己最高打率を記録。`,
+          `<strong>曽我部の右肩上がり：</strong>秋.266 → 冬春.326 → 夏.425と毎期大幅ジャンプアップ。`,
+          `<strong>負傷を乗り越えた粘り：</strong>菅・渡部は骨折・肘痛明けの夏も出塁率や打点でチームを支えました。`
+        ],
+        getData: function(p) { return [p.batting.autumn.avg, p.batting.spring.avg, p.batting.summer.avg]; }
+      },
+      ops: {
+        subtitle: `指標：OPS（出塁率＋長打率｜1.000超が超主軸水準）`,
+        yMin: 0.3,
+        yMax: 1.3,
+        insightsTitle: `OPS推移の注目ポイント`,
+        insights: [
+          `<strong>早川の打撃フォーム進化：</strong>秋.954 → 冬春1.020 → 夏1.134。G/F比4.25から1.00へ打球角度を付け長打力が開花。`,
+          `<strong>曽我部の夏OPS 1.196：</strong>出塁率.521・長打率.675を叩き出し、中軸の破壊力を最大化。`,
+          `<strong>主将・中島の安定感：</strong>全期間を通じて.798〜.950の高水準をキープ。`
+        ],
+        getData: function(p) { return [p.batting.autumn.ops, p.batting.spring.ops, p.batting.summer.ops]; }
+      },
+      era: {
+        subtitle: `指標：防御率（低いほど相手を抑えた好成績）`,
+        yMin: 0,
+        yMax: 13,
+        insightsTitle: `防御率推移の注目ポイント`,
+        insights: [
+          `<strong>藤井の劇的大進化：</strong>秋7.36 → 冬春3.84 → 夏2.15へ劇的改善。制球と配球の修正が実を結びました。`,
+          `<strong>菅の復活ピッチング：</strong>秋3.64の安定感から、骨折復帰後の夏場も2.70（ストライク率61.8%）と抜群。`,
+          `<strong>曽我部の冬春無双：</strong>1–4期は防御率3.82・奪三振率8.18の圧巻リリーフを披露。`
+        ],
+        getData: function(p) {
+          return [
+            p.pitching.autumn ? p.pitching.autumn.era : null,
+            p.pitching.spring ? p.pitching.spring.era : null,
+            p.pitching.summer ? p.pitching.summer.era : null
+          ];
+        }
+      },
+      sb: {
+        subtitle: `指標：期間別盗塁数（足で稼ぐ常盤ヴィクターズの機動力）`,
+        yMin: 0,
+        yMax: 32,
+        insightsTitle: `盗塁・機動力の注目ポイント`,
+        insights: [
+          `<strong>藤井の圧倒的50盗塁：</strong>秋だけで28盗塁を奪い、夏場は11盗塁で盗塁死0（成功率100%）。`,
+          `<strong>中島＆早川の40盗塁超：</strong>中島43盗塁・早川41盗塁が上位で機能し、大量得点を演出。`,
+          `<strong>6年生通算219盗塁：</strong>チーム全体の盗塁成功率88.0%という驚異的な走塁精度を誇ります。`
+        ],
+        getData: function(p) { return [p.batting.autumn.sb, p.batting.spring.sb, p.batting.summer.sb]; }
+      }
+    };
+
+    function setTrendMetric(metric) {
+      activeTrendMetric = metric;
+      const btns = document.querySelectorAll(`#trend-metric-buttons .seg-btn`);
+      btns.forEach(function(btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.metric === metric);
+      });
+      renderTrendsChart();
+    }
+
+    function renderTrendsChart() {
+      const cfg = TREND_CONFIG[activeTrendMetric];
+      const subtitleEl = document.getElementById(`trend-chart-subtitle`);
+      const insightsEl = document.getElementById(`trend-insights`);
+      const canvas = document.getElementById(`trends-chart`);
+      if (!cfg || !canvas) return;
+
+      if (subtitleEl) subtitleEl.textContent = cfg.subtitle;
+      if (insightsEl) {
+        insightsEl.innerHTML = `
+          <h3>${cfg.insightsTitle}</h3>
+          <ul class="insight-list">
+            ${cfg.insights.map(function(txt) { return `<li>${txt}</li>`; }).join(``)}
+          </ul>
+        `;
+      }
+
+      if (typeof Chart === `undefined`) return;
+      if (trendsChartInstance) {
+        trendsChartInstance.destroy();
+      }
+
+      const palette = [
+        getToken(`--data-1`),
+        getToken(`--data-3`),
+        getToken(`--data-2`),
+        getToken(`--data-4`),
+        getToken(`--data-5`),
+        getToken(`--data-6`)
+      ];
+      const gridColor = getToken(`--outline-variant`);
+      const textColor = getToken(`--on-surface-variant`);
+
+      const datasets = PLAYERS.map(function(p, idx) {
+        const c = palette[idx % palette.length];
+        return {
+          label: `#${p.num} ${p.name}`,
+          data: cfg.getData(p),
+          borderColor: c,
+          backgroundColor: c,
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          tension: 0.18,
+          spanGaps: false
+        };
+      });
+
+      trendsChartInstance = new Chart(canvas, {
+        type: `line`,
+        data: {
+          labels: [`2025秋（9–12期）`, `2026冬春（1–4期）`, `2026夏（5–8期）`],
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: `index`, intersect: false },
+          plugins: {
+            legend: {
+              position: `bottom`,
+              labels: { color: textColor, boxWidth: 14, padding: 14, font: { size: 12 } }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { size: 12 } }
+            },
+            y: {
+              min: cfg.yMin,
+              max: cfg.yMax,
+              grid: { color: gridColor },
+              ticks: { color: textColor, font: { size: 12 } }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // SECTION 4: SORTABLE FULL STATS TABLE
+    // =========================================================================
+    const BATTING_COLS = [
+      { key: `num`, label: `背番`, fmt: function(v) { return `#` + v; } },
+      { key: `name`, label: `選手名`, fmt: function(v) { return v; } },
+      { key: `avg`, label: `打率`, fmt: function(v) { return fmtRate(v); } },
+      { key: `g`, label: `試合`, fmt: function(v) { return v; } },
+      { key: `pa`, label: `打席`, fmt: function(v) { return v; } },
+      { key: `ab`, label: `打数`, fmt: function(v) { return v; } },
+      { key: `h`, label: `安打`, fmt: function(v) { return v; } },
+      { key: `hr`, label: `本塁打`, fmt: function(v) { return v; } },
+      { key: `rbi`, label: `打点`, fmt: function(v) { return v; } },
+      { key: `r`, label: `得点`, fmt: function(v) { return v; } },
+      { key: `bb`, label: `四球`, fmt: function(v) { return v; } },
+      { key: `so`, label: `三振`, fmt: function(v) { return v; } },
+      { key: `sac`, label: `犠打`, fmt: function(v) { return v; } },
+      { key: `gidp`, label: `併殺`, fmt: function(v) { return v; } },
+      { key: `sb`, label: `盗塁`, fmt: function(v) { return v; } },
+      { key: `sbRate`, label: `盗塁率`, fmt: function(v) { return fmtDec(v, 1) + `%`; } },
+      { key: `obp`, label: `出塁率`, fmt: function(v) { return fmtRate(v); } },
+      { key: `slg`, label: `長打率`, fmt: function(v) { return fmtDec(v, 3); } },
+      { key: `ops`, label: `OPS`, fmt: function(v) { return fmtDec(v, 3); } },
+      { key: `risp`, label: `得点圏`, fmt: function(v) { return fmtRate(v); } },
+      { key: `gf`, label: `G/F比`, fmt: function(v) { return fmtDec(v, 2); } }
+    ];
+
+    const PITCHING_COLS = [
+      { key: `num`, label: `背番`, fmt: function(v) { return `#` + v; } },
+      { key: `name`, label: `選手名`, fmt: function(v) { return v; } },
+      { key: `era`, label: `防御率`, fmt: function(v) { return fmtDec(v, 2); } },
+      { key: `g`, label: `登板`, fmt: function(v) { return v; } },
+      { key: `gs`, label: `先発`, fmt: function(v) { return v; } },
+      { key: `w`, label: `勝`, fmt: function(v) { return v; } },
+      { key: `l`, label: `敗`, fmt: function(v) { return v; } },
+      { key: `sv`, label: `SV`, fmt: function(v) { return v; } },
+      { key: `hld`, label: `H`, fmt: function(v) { return v; } },
+      { key: `ipNum`, label: `投球回`, fmt: function(v, row) { return row.ip; } },
+      { key: `pitches`, label: `球数`, fmt: function(v) { return v.toLocaleString(); } },
+      { key: `sRate`, label: `S率`, fmt: function(v) { return fmtDec(v, 1) + `%`; } },
+      { key: `ha`, label: `被安打`, fmt: function(v) { return v; } },
+      { key: `bb`, label: `四球`, fmt: function(v) { return v; } },
+      { key: `so`, label: `奪三振`, fmt: function(v) { return v; } },
+      { key: `k9`, label: `奪三振率`, fmt: function(v) { return fmtDec(v, 2); } },
+      { key: `baa`, label: `被打率`, fmt: function(v) { return fmtRate(v); } },
+      { key: `whip`, label: `WHIP`, fmt: function(v) { return fmtDec(v, 2); } },
+      { key: `gf`, label: `G/F比`, fmt: function(v) { return fmtDec(v, 2); } }
+    ];
+
+    function ipToNumber(ipStr) {
+      if (!ipStr) return 0;
+      const parts = String(ipStr).split(`.`);
+      const whole = parseInt(parts[0], 10) || 0;
+      const frac = parseInt(parts[1], 10) || 0;
+      return whole + frac / 3;
+    }
+
+    function setTablePeriod(period) {
+      tablePeriod = period;
+      document.querySelectorAll(`#period-buttons .seg-btn`).forEach(function(btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.period === period);
+      });
+      renderStatsTable();
+    }
+
+    function setTableCategory(cat) {
+      tableCategory = cat;
+      if (cat === `batting`) {
+        sortKey = `avg`;
+        sortDir = `desc`;
+      } else {
+        sortKey = `era`;
+        sortDir = `asc`;
+      }
+      document.querySelectorAll(`#category-buttons .seg-btn`).forEach(function(btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.category === cat);
+      });
+      renderStatsTable();
+    }
+
+    function sortStatsBy(key) {
+      if (sortKey === key) {
+        sortDir = sortDir === `desc` ? `asc` : `desc`;
+      } else {
+        sortKey = key;
+        sortDir = (key === `era` || key === `whip` || key === `baa` || key === `num`) ? `asc` : `desc`;
+      }
+      renderStatsTable();
+    }
+
+    function renderStatsTable() {
+      const table = document.getElementById(`full-stats-table`);
+      if (!table) return;
+
+      const cols = tableCategory === `batting` ? BATTING_COLS : PITCHING_COLS;
+      const rows = [];
+
+      PLAYERS.forEach(function(p) {
+        const stats = tableCategory === `batting` ? p.batting[tablePeriod] : p.pitching[tablePeriod];
+        if (!stats) return;
+        const rowObj = Object.assign({
+          num: p.num,
+          name: p.name
+        }, stats);
+        if (tableCategory === `pitching`) {
+          rowObj.ipNum = ipToNumber(stats.ip);
+        }
+        rows.push(rowObj);
+      });
+
+      rows.sort(function(a, b) {
+        const av = a[sortKey];
+        const bv = b[sortKey];
+        if (typeof av === `string` && typeof bv === `string`) {
+          return sortDir === `asc` ? av.localeCompare(bv, `ja`) : bv.localeCompare(av, `ja`);
+        }
+        return sortDir === `asc` ? (av - bv) : (bv - av);
+      });
+
+      const theadHtml = `
+        <thead>
+          <tr>
+            ${cols.map(function(c, idx) {
+              const isSorted = sortKey === c.key;
+              const arrow = isSorted ? (sortDir === `asc` ? `▲` : `▼`) : ``;
+              const stickyClass = idx === 1 ? `sticky-col` : ``;
+              return `
+                <th class="${stickyClass}">
+                  <button type="button" class="sort-btn ${isSorted ? `is-sorted` : ``}" onclick="sortStatsBy('${c.key}')">
+                    <span>${c.label}</span><span>${arrow}</span>
+                  </button>
+                </th>
+              `;
+            }).join(``)}
+          </tr>
+        </thead>
+      `;
+
+      const tbodyHtml = `
+        <tbody>
+          ${rows.map(function(r) {
+            return `
+              <tr>
+                ${cols.map(function(c, idx) {
+                  const stickyClass = idx === 1 ? `sticky-col` : ``;
+                  const hiClass = (c.key === sortKey || idx === 1) ? `cell-highlight` : ``;
+                  return `<td class="${stickyClass} ${hiClass}">${c.fmt(r[c.key], r)}</td>`;
+                }).join(``)}
+              </tr>
+            `;
+          }).join(``)}
+        </tbody>
+      `;
+
+      table.innerHTML = theadHtml + tbodyHtml;
+    }
+
+    // =========================================================================
+    // SECTION 5: STRATEGIC ORDER & ROTATION SIMULATOR
+    // =========================================================================
+    function renderOrderSimulator() {
+      const listEl = document.getElementById(`order-list`);
+      const metricsEl = document.getElementById(`order-metrics-bar`);
+      if (!listEl || !metricsEl) return;
+
+      const orderedPlayers = currentOrder.map(function(id) { return getPlayer(id); });
+
+      const top3 = orderedPlayers.slice(0, 3);
+      const top3Obp = top3.reduce(function(acc, p) { return acc + p.batting.total.obp; }, 0) / 3;
+      const top3Sb = top3.reduce(function(acc, p) { return acc + p.batting.total.sb; }, 0);
+      const cleanUpOps = (orderedPlayers[2].batting.total.ops + orderedPlayers[3].batting.total.ops) / 2;
+
+      metricsEl.innerHTML = `
+        <div class="order-metric-cell">
+          <span class="figure-label">1〜3番 平均出塁率</span>
+          <span class="award-stat-val">${fmtRate(top3Obp)}</span>
+        </div>
+        <div class="order-metric-cell">
+          <span class="figure-label">1〜3番 合計盗塁数</span>
+          <span class="award-stat-val">${top3Sb} 盗塁</span>
+        </div>
+        <div class="order-metric-cell">
+          <span class="figure-label">3・4番 平均OPS</span>
+          <span class="award-stat-val">${fmtDec(cleanUpOps, 3)}</span>
+        </div>
+      `;
+
+      listEl.innerHTML = orderedPlayers.map(function(p, idx) {
+        return `
+          <div class="order-row">
+            <span class="order-slot">${idx + 1}番</span>
+            <div class="order-info">
+              <div class="order-name-line">
+                <span>#${p.num} ${p.name}</span>
+                <span class="tag-stamp">${p.hand}</span>
+                <span style="font-size:0.8125rem; color:var(--tertiary);">打率${fmtRate(p.batting.total.avg)} / OPS ${fmtDec(p.batting.total.ops, 3)} / ${p.batting.total.sb}盗塁</span>
+              </div>
+              <span class="order-role-desc">${p.orderRole}</span>
+            </div>
+            <div class="order-move-btns">
+              <button type="button" class="icon-btn" aria-label="${p.name}を1つ上に移動" ${idx === 0 ? `disabled` : ``} onclick="moveOrder(${idx}, -1)">↑</button>
+              <button type="button" class="icon-btn" aria-label="${p.name}を1つ下に移動" ${idx === orderedPlayers.length - 1 ? `disabled` : ``} onclick="moveOrder(${idx}, 1)">↓</button>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function moveOrder(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= currentOrder.length) return;
+      const tmp = currentOrder[index];
+      currentOrder[index] = currentOrder[target];
+      currentOrder[target] = tmp;
+      renderOrderSimulator();
+    }
+
+    function resetOrder() {
+      currentOrder = [...OPTIMAL_ORDER_IDS];
+      renderOrderSimulator();
+    }
+
+    function setRotationPattern(pattern) {
+      currentRotation = pattern;
+      document.querySelectorAll(`#rotation-buttons .seg-btn`).forEach(function(btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.pattern === pattern);
+      });
+      renderRotationDetail();
+    }
+
+    function renderRotationDetail() {
+      const container = document.getElementById(`rotation-detail`);
+      if (!container) return;
+      const pat = ROTATION_PATTERNS[currentRotation];
+      if (!pat) return;
+
+      const stepsHtml = pat.steps.map(function(st) {
+        return `
+          <div class="rotation-step">
+            <span class="rotation-step-title">${st.role}</span>
+            <strong style="font-size:1.0625rem; color:var(--on-surface);">${st.player}</strong>
+            <span style="font-size:0.875rem; color:var(--on-surface-variant);">${st.note}</span>
+          </div>
+        `;
+      }).join(``);
+
+      container.innerHTML = `
+        <p style="margin:0; font-weight:700; color:var(--primary);">${pat.title}</p>
+        ${stepsHtml}
+        <div class="guidance-card guidance-card--strength">
+          <span class="guidance-heading">投手交代に伴う守備位置スライド指針</span>
+          <p class="guidance-copy" style="font-size:0.875rem;">${pat.slideNote}</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    document.addEventListener(`DOMContentLoaded`, function() {
+      renderAwards();
+      renderPlayerTabs();
+      renderPlayerSpotlight();
+      renderTrendsChart();
+      renderStatsTable();
+      renderOrderSimulator();
+      renderRotationDetail();
+    });
+  </script>
+</body>
+</html>
